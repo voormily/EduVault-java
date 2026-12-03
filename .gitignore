@@ -1,7 +1,29 @@
+# Build output
 target/
+out/
+*.class
+*.war
+
+# IDE files
 .idea/
 *.iml
 .vscode/
-.env
-uploads/
+.classpath
+.project
+.settings/
 
+# Secrets and local settings
+.env
+setenv.bat
+*.local.properties
+
+# Uploaded files and logs
+uploads/
+logs/
+*.log
+
+# OS and temporary files
+Thumbs.db
+desktop.ini
+.DS_Store
+*.zip

@@ -1,5 +1,6 @@
 package com.eduvault.dao;
 
+import com.eduvault.model.Program;
 import com.eduvault.model.User;
 
 import java.sql.Connection;
@@ -14,7 +15,8 @@ import java.util.Optional;
 public class UserDao {
 
     public Optional<User> findByEmail(Connection c, String email) throws SQLException {
-        String sql = "SELECT id, email, full_name, password_hash, active FROM users WHERE email = ?";
+        String sql = "SELECT id, email, full_name, password_hash, active, email_verified_at "
+                + "FROM users WHERE email = ?";
         try (PreparedStatement ps = c.prepareStatement(sql)) {
             ps.setString(1, normalize(email));
             try (ResultSet rs = ps.executeQuery()) {
@@ -26,23 +28,52 @@ public class UserDao {
                         rs.getString("email"),
                         rs.getString("full_name"),
                         rs.getString("password_hash"),
-                        rs.getBoolean("active")));
+                        rs.getBoolean("active"),
+                        rs.getString("email_verified_at") != null));
             }
         }
     }
 
-    /** Inserts a user and returns the new id. */
-    public int insert(Connection c, String email, String fullName, String passwordHash) throws SQLException {
-        String sql = "INSERT INTO users (email, full_name, password_hash) VALUES (?, ?, ?)";
+    public int insertStudent(Connection c, String email, String fullName, String passwordHash,
+                             Program program, int entryYear) throws SQLException {
+        String sql = "INSERT INTO users (email, full_name, password_hash, college_id, department_id, "
+                + "program_id, entry_year) VALUES (?, ?, ?, ?, ?, ?, ?)";
+        int id;
         try (PreparedStatement ps = c.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             ps.setString(1, normalize(email));
             ps.setString(2, fullName.strip());
             ps.setString(3, passwordHash);
+            ps.setInt(4, program.collegeId());
+            ps.setInt(5, program.departmentId());
+            ps.setInt(6, program.id());
+            ps.setInt(7, entryYear);
             ps.executeUpdate();
             try (ResultSet keys = ps.getGeneratedKeys()) {
                 keys.next();
-                return keys.getInt(1);
+                id = keys.getInt(1);
             }
+        }
+        update(c, "INSERT INTO role_assignments (user_id, role, scope_type, scope_id, granted_by_id) "
+                + "VALUES (?, 'student', 'department', ?, ?)", id, program.departmentId(), id);
+        update(c, "INSERT INTO activity_logs (user_id, action, target_type, target_id) "
+                + "VALUES (?, 'user.register', 'user', ?)", id, id);
+        return id;
+    }
+
+    public void markEmailVerified(Connection c, int userId) throws SQLException {
+        update(c, "UPDATE users SET email_verified_at = UTC_TIMESTAMP() WHERE id = ?", userId);
+    }
+
+    public void touchLastLogin(Connection c, int userId) throws SQLException {
+        update(c, "UPDATE users SET last_login_at = UTC_TIMESTAMP() WHERE id = ?", userId);
+    }
+
+    private static void update(Connection c, String sql, int... params) throws SQLException {
+        try (PreparedStatement ps = c.prepareStatement(sql)) {
+            for (int i = 0; i < params.length; i++) {
+                ps.setInt(i + 1, params[i]);
+            }
+            ps.executeUpdate();
         }
     }
 

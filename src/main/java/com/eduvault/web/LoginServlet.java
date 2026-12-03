@@ -1,0 +1,41 @@
+package com.eduvault.web;
+
+import com.eduvault.model.User;
+import com.eduvault.service.AuthException;
+import com.eduvault.service.AuthService;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.annotation.WebServlet;
+import jakarta.servlet.http.HttpServlet;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
+
+import java.io.IOException;
+import java.sql.SQLException;
+
+@WebServlet("/login")
+public class LoginServlet extends HttpServlet {
+    private final AuthService auth = new AuthService();
+
+    @Override
+    protected void doGet(HttpServletRequest req, HttpServletResponse res) throws ServletException, IOException {
+        req.getRequestDispatcher("/WEB-INF/views/login.jsp").forward(req, res);
+    }
+
+    @Override
+    protected void doPost(HttpServletRequest req, HttpServletResponse res) throws ServletException, IOException {
+        try {
+            User user = auth.login(req.getParameter("email"), req.getParameter("password"));
+            req.changeSessionId(); // prevents session fixation
+            HttpSession session = req.getSession();
+            session.setAttribute("userId", user.id());
+            session.setAttribute("userName", user.fullName());
+            res.sendRedirect(req.getContextPath() + "/home");
+        } catch (AuthException e) {
+            req.setAttribute("error", e.getMessage());
+            doGet(req, res);
+        } catch (SQLException e) {
+            throw new ServletException(e);
+        }
+    }
+}

@@ -18,7 +18,8 @@ import java.util.List;
 import java.util.Optional;
 
 /** Requires a login for protected pages and the matching role for each area. */
-@WebFilter(urlPatterns = {"/home", "/roles", "/student/*", "/instructor/*", "/dean/*", "/college/*", "/admin/*"})
+@WebFilter(urlPatterns = { "/home", "/roles", "/structure", "/student/*", "/instructor/*", "/dean/*", "/college/*",
+        "/admin/*" })
 public class AccessFilter extends HttpFilter {
     private final RoleService service = new RoleService();
 
@@ -49,7 +50,9 @@ public class AccessFilter extends HttpFilter {
                 .filter(r -> r.getArea().equals(path))
                 .findFirst()
                 .orElse(null);
-        if ((area != null && !held.contains(area)) || (path.equals("/roles") && !manager)) {
+        boolean structure = held.contains(Role.SYSTEM_ADMIN) || held.contains(Role.COLLEGE_ADMIN);
+        if ((area != null && !held.contains(area)) || (path.equals("/roles") && !manager)
+                || (path.equals("/structure") && !structure)) {
             res.setStatus(HttpServletResponse.SC_FORBIDDEN);
             req.getRequestDispatcher("/WEB-INF/views/forbidden.jsp").forward(req, res);
             return;
@@ -57,6 +60,7 @@ public class AccessFilter extends HttpFilter {
         req.setAttribute("assignments", assignments);
         req.setAttribute("roles", held);
         req.setAttribute("manager", manager);
+        req.setAttribute("structure", structure);
         res.setHeader("Cache-Control", "no-store");
         chain.doFilter(req, res);
     }

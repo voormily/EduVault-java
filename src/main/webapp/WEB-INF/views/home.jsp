@@ -12,7 +12,19 @@
 <main>
   <h1>EduVault</h1>
   <c:if test="${not empty error}"><p class="error"><c:out value="${error}"/></p></c:if>
+  <c:if test="${not empty notice}"><p><strong><c:out value="${notice}"/></strong></p></c:if>
   <p>Welcome, <c:out value="${sessionScope.userName}"/>.</p>
+  <h2>Your roles</h2>
+  <ul>
+    <c:forEach var="a" items="${assignments}"><li><c:out value="${a.description}"/></li></c:forEach>
+  </ul>
+  <h2>Go to</h2>
+  <ul>
+    <c:forEach var="r" items="${roles}">
+      <li><a href="${pageContext.request.contextPath}${r.area}"><c:out value="${r.label}"/> area</a></li>
+    </c:forEach>
+    <c:if test="${manager}"><li><a href="${pageContext.request.contextPath}/roles">Manage roles</a></li></c:if>
+  </ul>
   <form method="post" action="${pageContext.request.contextPath}/logout">
     <input type="hidden" name="csrf" value="${sessionScope.csrf}">
     <button>Log out</button>

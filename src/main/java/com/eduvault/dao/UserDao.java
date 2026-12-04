@@ -15,10 +15,18 @@ import java.util.Optional;
 public class UserDao {
 
     public Optional<User> findByEmail(Connection c, String email) throws SQLException {
+        return find(c, "email = ?", normalize(email));
+    }
+
+    public Optional<User> findById(Connection c, int id) throws SQLException {
+        return find(c, "id = ?", id);
+    }
+
+    private Optional<User> find(Connection c, String condition, Object value) throws SQLException {
         String sql = "SELECT id, email, full_name, password_hash, active, email_verified_at "
-                + "FROM users WHERE email = ?";
+                + "FROM users WHERE " + condition;
         try (PreparedStatement ps = c.prepareStatement(sql)) {
-            ps.setString(1, normalize(email));
+            ps.setObject(1, value);
             try (ResultSet rs = ps.executeQuery()) {
                 if (!rs.next()) {
                     return Optional.empty();

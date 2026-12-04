@@ -18,7 +18,7 @@ import java.util.List;
 import java.util.Optional;
 
 /** Requires a login for protected pages and the matching role for each area. */
-@WebFilter(urlPatterns = { "/home", "/roles", "/structure", "/student/*", "/instructor/*", "/dean/*", "/college/*",
+@WebFilter(urlPatterns = { "/home", "/roles", "/structure","/courses", "/student/*", "/instructor/*", "/dean/*", "/college/*",
         "/admin/*" })
 public class AccessFilter extends HttpFilter {
     private final RoleService service = new RoleService();
@@ -52,7 +52,8 @@ public class AccessFilter extends HttpFilter {
                 .orElse(null);
         boolean structure = held.contains(Role.SYSTEM_ADMIN) || held.contains(Role.COLLEGE_ADMIN);
         if ((area != null && !held.contains(area)) || (path.equals("/roles") && !manager)
-                || (path.equals("/structure") && !structure)) {
+                || (path.equals("/structure") && !structure)
+                || (path.equals("/courses") && !manager)) {
             res.setStatus(HttpServletResponse.SC_FORBIDDEN);
             req.getRequestDispatcher("/WEB-INF/views/forbidden.jsp").forward(req, res);
             return;

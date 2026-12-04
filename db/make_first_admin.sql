@@ -1,6 +1,6 @@
 -- Makes ONE verified account the first system admin. Edit the email, then run.
 -- Does nothing if an active system admin already exists.
-SET @email = 'REDACTED';
+SET @email = 'you@example.com';
 
 INSERT INTO role_assignments (user_id, role, scope_type, scope_id)
 SELECT u.id, 'system_admin', 'platform', NULL

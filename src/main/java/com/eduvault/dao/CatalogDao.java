@@ -14,12 +14,13 @@ import java.util.Map;
 public class CatalogDao {
 
     public List<Map<String, Object>> departments(Connection c) throws SQLException {
-        return rows(c, "SELECT d.id, d.college_id AS collegeId, CONCAT(col.code, ' / ', d.name) AS name "
+        return rows(c, "SELECT d.id, d.college_id AS collegeId, d.code, CONCAT(col.code, ' / ', d.name) AS name "
                 + "FROM departments d JOIN colleges col ON col.id = d.college_id ORDER BY col.code, d.name");
     }
 
     public List<Map<String, Object>> programs(Connection c) throws SQLException {
-        return rows(c, "SELECT p.id, d.college_id AS collegeId, p.duration_years AS years, p.name, p.code "
+        return rows(c, "SELECT p.id, p.department_id AS departmentId, d.college_id AS collegeId, "
+                + "p.duration_years AS years, p.name, p.code "
                 + "FROM programs p JOIN departments d ON d.id = p.department_id ORDER BY p.name");
     }
 

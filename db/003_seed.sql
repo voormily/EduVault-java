@@ -8,3 +8,4 @@ INSERT IGNORE INTO programs (department_id, name, code, degree_level, duration_y
 SELECT d.id, 'BSc Software Engineering', 'BSc-SE', 'BSc', 5
 FROM departments d JOIN colleges c ON c.id = d.college_id
 WHERE d.code = 'SE' AND c.code = 'COT';
+ 

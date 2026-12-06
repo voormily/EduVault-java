@@ -1,0 +1,3 @@
+<button type="button" data-theme-cycle aria-label="Theme: System (tap to switch)" title="Theme: System (tap to switch)" class="inline-flex items-center justify-center w-10 h-10 rounded-md text-light-primary dark:text-dark-primary bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant transition-colors duration-state-change hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+  <span data-theme-cycle-icon class="material-symbols-outlined text-title-md" aria-hidden="true">desktop_windows</span>
+</button>

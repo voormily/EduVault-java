@@ -32,8 +32,11 @@ CREATE TABLE courses (
     department_id INT NOT NULL,
     code VARCHAR(20) NOT NULL UNIQUE,
     title VARCHAR(200) NOT NULL,
-    credit_hours INT NOT NULL DEFAULT 3,
+    credit_hours INT NULL DEFAULT NULL,
     description TEXT,
+    active BOOLEAN NOT NULL DEFAULT TRUE,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    KEY ix_courses_active (active),
     FOREIGN KEY (department_id) REFERENCES departments(id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
@@ -45,8 +48,9 @@ CREATE TABLE program_courses (
     semester_number INT NOT NULL,
     is_required BOOLEAN NOT NULL DEFAULT TRUE,
     UNIQUE KEY uq_program_courses (program_id, course_id),
+    KEY ix_pc_program_year_sem (program_id, year_level, semester_number),
     CONSTRAINT ck_pc_semester CHECK (semester_number IN (1, 2)),
-    CONSTRAINT ck_pc_year CHECK (year_level BETWEEN 1 AND 6),
+    CONSTRAINT ck_pc_year CHECK (year_level BETWEEN 1 AND 7),
     FOREIGN KEY (program_id) REFERENCES programs(id) ON DELETE CASCADE,
     FOREIGN KEY (course_id) REFERENCES courses(id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
@@ -60,6 +64,20 @@ CREATE TABLE academic_terms (
     is_current BOOLEAN NOT NULL DEFAULT FALSE,
     UNIQUE KEY uq_terms_year_sem (academic_year, semester_number),
     CONSTRAINT ck_terms_semester CHECK (semester_number IN (1, 2))
+) ENGINE=InnoDB;
+
+CREATE TABLE course_offerings (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    course_id INT NOT NULL,
+    term_id INT NOT NULL,
+    section VARCHAR(10) NOT NULL DEFAULT 'A',
+    status VARCHAR(20) NOT NULL DEFAULT 'OPEN',
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE KEY uq_offerings (course_id, term_id, section),
+    KEY ix_offerings_status (status),
+    CONSTRAINT ck_offering_status CHECK (status IN ('OPEN', 'CLOSED')),
+    FOREIGN KEY (course_id) REFERENCES courses(id) ON DELETE CASCADE,
+    FOREIGN KEY (term_id) REFERENCES academic_terms(id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
 CREATE TABLE users (

@@ -51,9 +51,10 @@ public class AccessFilter extends HttpFilter {
                 .findFirst()
                 .orElse(null);
         boolean structure = held.contains(Role.SYSTEM_ADMIN) || held.contains(Role.COLLEGE_ADMIN);
+        boolean readMethod = "GET".equalsIgnoreCase(req.getMethod()) || "HEAD".equalsIgnoreCase(req.getMethod());
         if ((area != null && !held.contains(area)) || (path.equals("/roles") && !manager)
                 || (path.equals("/structure") && !structure)
-                || (path.equals("/courses") && !manager)) {
+                || (path.equals("/courses") && !readMethod && !manager)) {
             res.setStatus(HttpServletResponse.SC_FORBIDDEN);
             req.getRequestDispatcher("/WEB-INF/views/forbidden.jsp").forward(req, res);
             return;

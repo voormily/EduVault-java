@@ -32,6 +32,8 @@ Java 17, Jakarta Servlets, JSP, JDBC, MySQL, Apache Tomcat 10.1, Maven, Tailwind
    mysql -u eduvault -p eduvault < db\003_seed.sql
    mysql -u eduvault -p eduvault < db\004_offerings.sql
    mysql -u eduvault -p eduvault < db\005_seed_courses.sql
+   mysql -u eduvault -p eduvault < db\006_academic_structure_updates.sql
+   mysql -u eduvault -p eduvault < db\007_seed_se_courses.sql
    ```
 3. Set environment variables for Tomcat, for example in `bin/setenv.bat`:
 

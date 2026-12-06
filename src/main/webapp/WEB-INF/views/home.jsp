@@ -44,9 +44,7 @@
           <c:if test="${manager}">
             <li><a href="${pageContext.request.contextPath}/roles">Manage roles</a></li>
           </c:if>
-          <c:if test="${manager}">
-            <li><a href="${pageContext.request.contextPath}/courses">Courses and offerings</a></li>
-          </c:if>
+          <li><a href="${pageContext.request.contextPath}/courses">Courses and offerings</a></li>
           <c:if test="${structure}">
             <li><a href="${pageContext.request.contextPath}/structure">Academic structure</a></li>
           </c:if>

@@ -18,8 +18,8 @@ import java.util.List;
 import java.util.Optional;
 
 /** Requires a login for protected pages and the matching role for each area. */
-@WebFilter(urlPatterns = { "/home", "/roles", "/structure","/courses", "/student/*", "/instructor/*", "/dean/*", "/college/*",
-        "/admin/*" })
+@WebFilter(urlPatterns = { "/home", "/roles", "/structure", "/courses", "/materials/*",
+        "/student/*", "/instructor/*", "/dean/*", "/college/*", "/admin/*" })
 public class AccessFilter extends HttpFilter {
     private final RoleService service = new RoleService();
 
@@ -51,10 +51,13 @@ public class AccessFilter extends HttpFilter {
                 .findFirst()
                 .orElse(null);
         boolean structure = held.contains(Role.SYSTEM_ADMIN) || held.contains(Role.COLLEGE_ADMIN);
+        boolean reviewerOrAdmin = held.stream().anyMatch(r -> r == Role.SYSTEM_ADMIN || r == Role.COLLEGE_ADMIN
+                || r == Role.DEPARTMENT_DEAN || r == Role.INSTRUCTOR);
         boolean readMethod = "GET".equalsIgnoreCase(req.getMethod()) || "HEAD".equalsIgnoreCase(req.getMethod());
         if ((area != null && !held.contains(area)) || (path.equals("/roles") && !manager)
                 || (path.equals("/structure") && !structure)
-                || (path.equals("/courses") && !readMethod && !manager)) {
+                || (path.equals("/courses") && !readMethod && !manager)
+                || (path.equals("/materials/review") && !reviewerOrAdmin)) {
             res.setStatus(HttpServletResponse.SC_FORBIDDEN);
             req.getRequestDispatcher("/WEB-INF/views/forbidden.jsp").forward(req, res);
             return;
@@ -63,6 +66,7 @@ public class AccessFilter extends HttpFilter {
         req.setAttribute("roles", held);
         req.setAttribute("manager", manager);
         req.setAttribute("structure", structure);
+        req.setAttribute("reviewerOrAdmin", reviewerOrAdmin);
         res.setHeader("Cache-Control", "no-store");
         chain.doFilter(req, res);
     }

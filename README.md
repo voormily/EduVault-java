@@ -34,7 +34,10 @@ Java 17, Jakarta Servlets, JSP, JDBC, MySQL, Apache Tomcat 10.1, Maven, Tailwind
    mysql -u eduvault -p eduvault < db\005_seed_courses.sql
    mysql -u eduvault -p eduvault < db\006_academic_structure_updates.sql
    mysql -u eduvault -p eduvault < db\007_seed_se_courses.sql
+   mysql -u eduvault -p eduvault < db\008_materials.sql
+   mysql -u eduvault -p eduvault < db\009_seed_materials.sql
    ```
+   Optional material storage settings (Tomcat JVM properties or environment variables): `eduvault.upload.dir` / `EDUVAULT_UPLOAD_DIR` (defaults to `~/eduvault-data/materials`, outside webapps) and `eduvault.upload.maxBytes` / `EDUVAULT_MAX_UPLOAD_BYTES` (defaults to 25 MB).
 3. Set environment variables for Tomcat, for example in `bin/setenv.bat`:
 
    | Variable | Purpose |

@@ -1,0 +1,5 @@
+<footer class="max-w-7xl w-full mx-auto text-center pt-gutter-lg border-t border-light-outline-variant/40 dark:border-dark-outline-variant/40">
+  <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+    &copy; 2026 EduVault. Your academic world, organized in one secure place.
+  </p>
+</footer>

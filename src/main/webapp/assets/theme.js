@@ -73,7 +73,14 @@
       if (!input) return;
       var show = input.type === 'password';
       input.type = show ? 'text' : 'password';
-      toggleBtn.textContent = show ? 'Hide' : 'Show';
+      toggleBtn.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+      toggleBtn.setAttribute('aria-pressed', show ? 'true' : 'false');
+      var icon = toggleBtn.querySelector('.material-symbols-outlined');
+      if (icon) {
+        icon.textContent = show ? 'visibility_off' : 'visibility';
+      } else {
+        toggleBtn.textContent = show ? 'Hide' : 'Show';
+      }
     }
   });
 

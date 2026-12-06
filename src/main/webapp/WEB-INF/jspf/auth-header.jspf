@@ -1,0 +1,15 @@
+<header class="max-w-7xl w-full mx-auto flex items-center justify-between gap-gutter-md">
+  <a href="${pageContext.request.contextPath}/"
+     class="inline-flex items-center gap-gutter-sm text-light-primary dark:text-dark-primary hover:text-light-secondary dark:hover:text-dark-secondary transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-secondary rounded-md py-1">
+    <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
+    <span class="font-label text-label-md">Back to EduVault</span>
+  </a>
+
+  <a href="${pageContext.request.contextPath}/" aria-label="EduVault Home"
+     class="hidden sm:inline-flex items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-secondary rounded-md py-1">
+    <img src="${pageContext.request.contextPath}/assets/img/brand-lockup.svg" alt="EduVault" width="120" height="36" class="h-8 w-auto dark:hidden">
+    <img src="${pageContext.request.contextPath}/assets/img/brand-lockup-dark.svg" alt="EduVault" width="120" height="36" class="h-8 w-auto hidden dark:block">
+  </a>
+
+  <%@ include file="/WEB-INF/jspf/theme-switch.jspf" %>
+</header>

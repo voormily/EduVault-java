@@ -53,6 +53,13 @@
                   </span>
                 </div>
               </c:if>
+              <c:if test="${param.reset == '1' and empty error}">
+                <div role="status" aria-live="polite"
+                  class="mb-gutter-lg flex items-start gap-gutter-sm rounded-md border border-light-secondary/40 dark:border-dark-secondary/40 bg-light-secondary-container/60 dark:bg-dark-secondary-container/40 text-light-on-secondary-container dark:text-dark-on-secondary-container px-3.5 py-3 font-body text-body-sm font-medium">
+                  <span class="material-symbols-outlined text-title-md shrink-0 mt-0.5" aria-hidden="true">check_circle</span>
+                  <span>Password updated. You can now log in with your new password.</span>
+                </div>
+              </c:if>
 
               <form method="post" action="${pageContext.request.contextPath}/login" class="flex flex-col gap-gutter-lg">
                 <input type="hidden" name="csrf" value="${sessionScope.csrf}">
@@ -67,10 +74,16 @@
                 </div>
 
                 <div class="flex flex-col gap-gutter-xs">
-                  <label for="login-password"
-                    class="font-label text-label-md text-light-primary dark:text-dark-primary">
-                    Password
-                  </label>
+                  <div class="flex items-center justify-between gap-2">
+                    <label for="login-password"
+                      class="font-label text-label-md text-light-primary dark:text-dark-primary">
+                      Password
+                    </label>
+                    <a href="${pageContext.request.contextPath}/password/forgot"
+                      class="font-label text-label-sm text-light-secondary dark:text-dark-secondary hover:text-light-primary dark:hover:text-dark-primary transition-colors duration-state-change">
+                      Forgot password?
+                    </a>
+                  </div>
                   <div class="relative">
                     <input id="login-password" name="password" type="password" autocomplete="current-password"
                       placeholder="password" required

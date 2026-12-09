@@ -76,6 +76,26 @@ public class UserDao {
         update(c, "UPDATE users SET last_login_at = UTC_TIMESTAMP() WHERE id = ?", userId);
     }
 
+    public void updateFullName(Connection c, int userId, String fullName) throws SQLException {
+        String clean = fullName == null ? "" : fullName.strip();
+        if (clean.length() < 2 || clean.length() > 120) {
+            throw new IllegalArgumentException("Full name must be between 2 and 120 characters.");
+        }
+        try (PreparedStatement ps = c.prepareStatement("UPDATE users SET full_name = ? WHERE id = ?")) {
+            ps.setString(1, clean);
+            ps.setInt(2, userId);
+            ps.executeUpdate();
+        }
+    }
+
+    public void updatePasswordHash(Connection c, int userId, String passwordHash) throws SQLException {
+        try (PreparedStatement ps = c.prepareStatement("UPDATE users SET password_hash = ? WHERE id = ?")) {
+            ps.setString(1, passwordHash);
+            ps.setInt(2, userId);
+            ps.executeUpdate();
+        }
+    }
+
     private static void update(Connection c, String sql, int... params) throws SQLException {
         try (PreparedStatement ps = c.prepareStatement(sql)) {
             for (int i = 0; i < params.length; i++) {

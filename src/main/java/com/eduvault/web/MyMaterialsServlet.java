@@ -19,6 +19,7 @@ public class MyMaterialsServlet extends HttpServlet {
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse res) throws ServletException, IOException {
+        req.setAttribute("activeNav", "submissions");
         int userId = (Integer) req.getSession().getAttribute("userId");
         try {
             req.setAttribute("submissions", service.mySubmissions(userId));

@@ -11,7 +11,7 @@ import java.io.IOException;
 import java.util.Arrays;
 
 /** Placeholder dashboards; AccessFilter decides who gets in. */
-@WebServlet(urlPatterns = {"/student/*", "/instructor/*", "/dean/*", "/college/*", "/admin/*"})
+@WebServlet(urlPatterns = { "/instructor/*", "/dean/*", "/college/*", "/admin/*" })
 public class AreaServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse res) throws ServletException, IOException {

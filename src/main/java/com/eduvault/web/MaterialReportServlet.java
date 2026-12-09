@@ -9,6 +9,8 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 import java.io.IOException;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.sql.SQLException;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -26,8 +28,22 @@ public class MaterialReportServlet extends HttpServlet {
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse res) throws ServletException, IOException {
         int userId = (Integer) req.getSession().getAttribute("userId");
+        String returnTo = req.getParameter("returnTo");
+        String returnCourseId = req.getParameter("courseId");
+        String returnQuery = req.getParameter("q");
         try {
             service.reportMaterial(userId, req.getParameter("materialId"), req.getParameter("reason"));
+            if ("course".equals(returnTo) && isPositiveInt(returnCourseId)) {
+                res.sendRedirect(req.getContextPath() + "/student/course?id=" + returnCourseId.strip() + "&reported=1");
+                return;
+            }
+            if ("search".equals(returnTo)) {
+                String qSuffix = (returnQuery != null && !returnQuery.isBlank())
+                        ? "&q=" + URLEncoder.encode(returnQuery.strip(), StandardCharsets.UTF_8)
+                        : "";
+                res.sendRedirect(req.getContextPath() + "/student/search?reported=1" + qSuffix);
+                return;
+            }
             res.sendRedirect(req.getContextPath() + "/materials/report?reported=1");
         } catch (AuthException e) {
             res.setStatus(e.status());
@@ -41,7 +57,19 @@ public class MaterialReportServlet extends HttpServlet {
         }
     }
 
+    private static boolean isPositiveInt(String raw) {
+        if (raw == null || raw.isBlank()) {
+            return false;
+        }
+        try {
+            return Integer.parseInt(raw.strip()) > 0;
+        } catch (NumberFormatException e) {
+            return false;
+        }
+    }
+
     private void show(HttpServletRequest req, HttpServletResponse res) throws ServletException, IOException {
+        req.setAttribute("activeNav", "search");
         String q = req.getParameter("q");
         try {
             req.setAttribute("query", q == null ? "" : q.strip());

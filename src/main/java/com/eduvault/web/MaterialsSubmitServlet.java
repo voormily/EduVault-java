@@ -62,6 +62,7 @@ public class MaterialsSubmitServlet extends HttpServlet {
     }
 
     private void show(HttpServletRequest req, HttpServletResponse res) throws ServletException, IOException {
+        req.setAttribute("activeNav", "submit");
         try {
             req.setAttribute("courses", service.listCoursesForSubmission());
         } catch (SQLException e) {

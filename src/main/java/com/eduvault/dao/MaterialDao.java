@@ -266,6 +266,31 @@ public class MaterialDao {
         }
     }
 
+    public List<Map<String, Object>> listBySubmitter(Connection c, int userId, int limit) throws SQLException {
+        String sql = BASE_SELECT + " WHERE m.submitted_by = ? ORDER BY m.submitted_at DESC, m.id DESC LIMIT ?";
+        try (PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setInt(1, userId);
+            ps.setInt(2, Math.max(1, Math.min(limit, 100)));
+            try (ResultSet rs = ps.executeQuery()) {
+                return readRows(rs);
+            }
+        }
+    }
+
+    public List<Map<String, Object>> listNewestApproved(Connection c, int limit) throws SQLException {
+        String sql = BASE_SELECT + """
+                 WHERE m.status = 'APPROVED'
+                 ORDER BY COALESCE(m.reviewed_at, m.created_at) DESC, m.id DESC
+                 LIMIT ?
+                """;
+        try (PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setInt(1, Math.max(1, Math.min(limit, 50)));
+            try (ResultSet rs = ps.executeQuery()) {
+                return readRows(rs);
+            }
+        }
+    }
+
     public List<Map<String, Object>> listAllForScope(
             Connection c, boolean systemAdmin, Set<Integer> collegeIds,
             Set<Integer> departmentIds, Set<Integer> delegatedCourseIds) throws SQLException {

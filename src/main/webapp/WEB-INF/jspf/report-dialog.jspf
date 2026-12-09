@@ -1,0 +1,83 @@
+<%@ page pageEncoding="UTF-8" %>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<dialog id="report-dialog" closedby="any" aria-labelledby="report-dialog-title"
+        class="w-full max-w-md rounded-lg bg-light-card dark:bg-dark-card text-light-on-surface dark:text-dark-on-surface border border-light-border dark:border-dark-border p-xl shadow-xl backdrop:bg-black/60">
+  <form method="post" action="${pageContext.request.contextPath}/materials/report" class="flex flex-col gap-lg">
+    <input type="hidden" name="csrf" value="${sessionScope.csrf}">
+    <input type="hidden" id="report-material-id" name="materialId" value="">
+    <c:if test="${not empty reportReturnTo}">
+      <input type="hidden" name="returnTo" value="<c:out value='${reportReturnTo}'/>">
+    </c:if>
+    <c:if test="${not empty course}">
+      <input type="hidden" name="courseId" value="${course.id}">
+    </c:if>
+    <c:if test="${not empty query}">
+      <input type="hidden" name="q" value="<c:out value='${query}'/>">
+    </c:if>
+
+    <header class="flex items-start justify-between gap-md">
+      <div class="flex flex-col gap-xs">
+        <h1 id="report-dialog-title" class="font-headline text-headline-sm text-light-on-surface dark:text-dark-on-surface">Report material</h1>
+        <p class="font-body text-body-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">
+          Flagging: <span id="report-target-name" class="font-label text-light-on-surface dark:text-dark-on-surface">Material</span>
+        </p>
+      </div>
+      <button id="report-close" type="button" aria-label="Close dialog"
+              class="w-8 h-8 rounded flex items-center justify-center text-light-on-surface-muted dark:text-dark-on-surface-muted hover:bg-light-surface-subtle dark:hover:bg-dark-surface-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-accent">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+      </button>
+    </header>
+
+    <div class="flex flex-col gap-xs">
+      <label for="report-reason" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">Reason</label>
+      <textarea id="report-reason" name="reason" rows="4" required minlength="3" maxlength="1000" autofocus
+                placeholder="Explain why this material should be reviewed (broken link, wrong course, outdated syllabus, or policy issue)..."
+                class="w-full rounded bg-light-background dark:bg-dark-background border border-light-border dark:border-dark-border px-md py-sm font-body text-body-md text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-muted dark:placeholder:text-dark-on-surface-muted focus:border-light-accent dark:focus:border-dark-accent focus:ring-1 focus:ring-light-accent dark:focus:ring-dark-accent focus:outline-none"></textarea>
+    </div>
+
+    <footer class="flex items-center justify-end gap-sm">
+      <button id="report-cancel" type="button"
+              class="px-lg py-sm rounded border border-light-border dark:border-dark-border font-label text-label-lg hover:bg-light-surface-subtle dark:hover:bg-dark-surface-subtle">Cancel</button>
+      <button type="submit"
+              class="px-lg py-sm rounded bg-light-error dark:bg-dark-error text-light-on-error dark:text-dark-on-error font-label text-label-lg hover:opacity-90">Submit report</button>
+    </footer>
+  </form>
+</dialog>
+
+<script>
+  (function () {
+    var dialog = document.getElementById('report-dialog');
+    if (!dialog) return;
+    var matInput = document.getElementById('report-material-id');
+    var targetName = document.getElementById('report-target-name');
+    var reasonInput = document.getElementById('report-reason');
+
+    document.querySelectorAll('[data-report-id]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        if (matInput) matInput.value = btn.getAttribute('data-report-id') || '';
+        if (targetName) targetName.textContent = btn.getAttribute('data-report-title') || 'Material';
+        if (reasonInput) reasonInput.value = '';
+        if (dialog.showModal) dialog.showModal();
+      });
+    });
+
+    ['report-close', 'report-cancel'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.addEventListener('click', function () { dialog.close(); });
+    });
+
+    dialog.addEventListener('close', function () {
+      dialog.returnValue = '';
+    });
+
+    if (!('closedBy' in HTMLDialogElement.prototype)) {
+      var pressedOutside = false;
+      function isOutside(e) {
+        var r = dialog.getBoundingClientRect();
+        return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+      }
+      dialog.addEventListener('pointerdown', function (e) { pressedOutside = isOutside(e); });
+      dialog.addEventListener('pointerup', function (e) { if (pressedOutside && isOutside(e)) dialog.close(); });
+    }
+  })();
+</script>

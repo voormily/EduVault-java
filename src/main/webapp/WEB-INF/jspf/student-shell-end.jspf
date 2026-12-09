@@ -1,0 +1,96 @@
+<%@ page pageEncoding="UTF-8" %>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<c:set var="base" value="${pageContext.request.contextPath}" />
+    </main>
+  </div>
+</div>
+
+<!-- Mobile Bottom Navigation -->
+<nav aria-label="Mobile navigation" class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-light-card dark:bg-dark-card border-t border-light-border dark:border-dark-border px-xs py-xs">
+  <ul class="grid grid-cols-5 items-center">
+    <li>
+      <a href="${base}/student"
+         <c:if test="${activeNav == 'dashboard'}">aria-current="page"</c:if>
+         class="flex flex-col items-center justify-center gap-xs py-xs rounded-sm font-label text-label-sm ${activeNav == 'dashboard' ? 'text-light-accent dark:text-dark-accent' : 'text-light-on-surface-muted dark:text-dark-on-surface-muted'}">
+        <span class="material-symbols-outlined text-[20px]"
+              <c:if test="${activeNav == 'dashboard'}">style="font-variation-settings: 'FILL' 1;"</c:if>
+              aria-hidden="true">dashboard</span>
+        <span>Dashboard</span>
+      </a>
+    </li>
+    <li>
+      <a href="${base}/student/courses"
+         <c:if test="${activeNav == 'courses'}">aria-current="page"</c:if>
+         class="flex flex-col items-center justify-center gap-xs py-xs rounded-sm font-label text-label-sm ${activeNav == 'courses' ? 'text-light-accent dark:text-dark-accent' : 'text-light-on-surface-muted dark:text-dark-on-surface-muted'}">
+        <span class="material-symbols-outlined text-[20px]"
+              <c:if test="${activeNav == 'courses'}">style="font-variation-settings: 'FILL' 1;"</c:if>
+              aria-hidden="true">menu_book</span>
+        <span>Courses</span>
+      </a>
+    </li>
+    <li>
+      <a href="${base}/student/search"
+         <c:if test="${activeNav == 'search'}">aria-current="page"</c:if>
+         class="flex flex-col items-center justify-center gap-xs py-xs rounded-sm font-label text-label-sm ${activeNav == 'search' ? 'text-light-accent dark:text-dark-accent' : 'text-light-on-surface-muted dark:text-dark-on-surface-muted'}">
+        <span class="material-symbols-outlined text-[20px]"
+              <c:if test="${activeNav == 'search'}">style="font-variation-settings: 'FILL' 1;"</c:if>
+              aria-hidden="true">search</span>
+        <span>Search</span>
+      </a>
+    </li>
+    <li>
+      <a href="${base}/materials/submit"
+         <c:if test="${activeNav == 'submit'}">aria-current="page"</c:if>
+         class="flex flex-col items-center justify-center gap-xs py-xs rounded-sm font-label text-label-sm ${activeNav == 'submit' ? 'text-light-accent dark:text-dark-accent' : 'text-light-on-surface-muted dark:text-dark-on-surface-muted'}">
+        <span class="material-symbols-outlined text-[20px]"
+              <c:if test="${activeNav == 'submit'}">style="font-variation-settings: 'FILL' 1;"</c:if>
+              aria-hidden="true">upload_file</span>
+        <span>Submit</span>
+      </a>
+    </li>
+    <li>
+      <a href="${base}/materials/mine"
+         <c:if test="${activeNav == 'submissions'}">aria-current="page"</c:if>
+         class="flex flex-col items-center justify-center gap-xs py-xs rounded-sm font-label text-label-sm ${activeNav == 'submissions' ? 'text-light-accent dark:text-dark-accent' : 'text-light-on-surface-muted dark:text-dark-on-surface-muted'}">
+        <span class="material-symbols-outlined text-[20px]"
+              <c:if test="${activeNav == 'submissions'}">style="font-variation-settings: 'FILL' 1;"</c:if>
+              aria-hidden="true">fact_check</span>
+        <span>Uploads</span>
+      </a>
+    </li>
+  </ul>
+</nav>
+
+<script>
+  (function () {
+    var avatarBtn = document.getElementById('avatar-menu-btn');
+    var avatarMenu = document.getElementById('avatar-menu');
+    if (avatarBtn && avatarMenu) {
+      function closeMenu() {
+        avatarMenu.setAttribute('hidden', '');
+        avatarBtn.setAttribute('aria-expanded', 'false');
+      }
+      avatarBtn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var isHidden = avatarMenu.hasAttribute('hidden');
+        if (isHidden) {
+          avatarMenu.removeAttribute('hidden');
+          avatarBtn.setAttribute('aria-expanded', 'true');
+        } else {
+          closeMenu();
+        }
+      });
+      document.addEventListener('click', function (e) {
+        if (!avatarBtn.contains(e.target) && !avatarMenu.contains(e.target)) {
+          closeMenu();
+        }
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && !avatarMenu.hasAttribute('hidden')) {
+          closeMenu();
+          avatarBtn.focus();
+        }
+      });
+    }
+  })();
+</script>

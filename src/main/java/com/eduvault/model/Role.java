@@ -23,6 +23,14 @@ public enum Role {
         return code;
     }
 
+    public String getCode() {
+        return code;
+    }
+
+    public boolean isStaff() {
+        return this != STUDENT;
+    }
+
     public String scopeType() {
         return scopeType;
     }
@@ -42,5 +50,18 @@ public enum Role {
             }
         }
         throw new IllegalArgumentException("Unknown role: " + code);
+    }
+
+    public static Role fromCodeOrNull(String code) {
+        if (code == null || code.isBlank()) {
+            return null;
+        }
+        String clean = code.strip();
+        for (Role role : values()) {
+            if (role.code.equals(clean)) {
+                return role;
+            }
+        }
+        return null;
     }
 }

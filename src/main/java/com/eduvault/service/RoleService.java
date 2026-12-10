@@ -31,6 +31,18 @@ public class RoleService {
         }
     }
 
+    public Optional<Role> lastRole(int userId) throws SQLException {
+        try (Connection c = Db.getConnection()) {
+            return users.findLastRole(c, userId);
+        }
+    }
+
+    public void saveLastRole(int userId, Role role) throws SQLException {
+        try (Connection c = Db.getConnection()) {
+            users.updateLastRole(c, userId, role);
+        }
+    }
+
     public record Current(User user, List<Assignment> assignments) {
     }
 

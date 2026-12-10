@@ -2,6 +2,7 @@ package com.eduvault.web;
 
 import com.eduvault.model.Assignment;
 import com.eduvault.model.Role;
+import com.eduvault.service.RoleRouting;
 import com.eduvault.service.RoleService;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -18,7 +19,7 @@ import java.util.List;
 import java.util.Optional;
 
 /** Requires a login for protected pages and the matching role for each area. */
-@WebFilter(urlPatterns = { "/home", "/roles", "/structure", "/courses", "/materials/*",
+@WebFilter(urlPatterns = { "/home", "/staff", "/staff/*", "/role/switch", "/roles", "/structure", "/courses", "/materials/*",
         "/student/*", "/instructor/*", "/dean/*", "/college/*", "/admin/*" })
 public class AccessFilter extends HttpFilter {
     private final RoleService service = new RoleService();
@@ -35,15 +36,48 @@ public class AccessFilter extends HttpFilter {
         } catch (SQLException e) {
             throw new ServletException(e);
         }
-        if (current.isEmpty()) {
+        if (current.isEmpty() || !current.get().user().emailVerified()) {
             session.invalidate();
             res.sendRedirect(req.getContextPath() + "/login");
             return;
         }
         List<Assignment> assignments = current.get().assignments();
-        List<Role> held = assignments.stream().map(Assignment::role).distinct().toList();
+        List<Role> held = RoleRouting.orderedRoles(assignments);
+        if (held.isEmpty()) {
+            session.removeAttribute("activeRole");
+            res.setStatus(HttpServletResponse.SC_FORBIDDEN);
+            req.setAttribute("noRoles", true);
+            req.setAttribute("roles", List.of());
+            req.setAttribute("error", "Your account currently has no assigned roles. Please contact an administrator.");
+            req.getRequestDispatcher("/WEB-INF/views/forbidden.jsp").forward(req, res);
+            return;
+        }
+
+        Role sessionRole = Role.fromCodeOrNull((String) session.getAttribute("activeRole"));
+        Role activeRole;
+        if (sessionRole != null && held.contains(sessionRole)) {
+            activeRole = sessionRole;
+        } else {
+            Role persisted;
+            try {
+                persisted = service.lastRole(userId).orElse(null);
+            } catch (SQLException e) {
+                throw new ServletException(e);
+            }
+            activeRole = RoleRouting.resolveActiveRole(held, null, persisted).orElseThrow();
+            session.setAttribute("activeRole", activeRole.code());
+            if (persisted != null && !held.contains(persisted)) {
+                try {
+                    service.saveLastRole(userId, activeRole);
+                } catch (SQLException e) {
+                    throw new ServletException(e);
+                }
+            }
+        }
+
         boolean manager = held.stream().anyMatch(
                 r -> r == Role.SYSTEM_ADMIN || r == Role.COLLEGE_ADMIN || r == Role.DEPARTMENT_DEAN);
+        boolean hasStaff = RoleRouting.hasStaffRole(held);
 
         String path = req.getServletPath();
         Role area = Arrays.stream(Role.values())
@@ -54,16 +88,31 @@ public class AccessFilter extends HttpFilter {
         boolean reviewerOrAdmin = held.stream().anyMatch(r -> r == Role.SYSTEM_ADMIN || r == Role.COLLEGE_ADMIN
                 || r == Role.DEPARTMENT_DEAN || r == Role.INSTRUCTOR);
         boolean readMethod = "GET".equalsIgnoreCase(req.getMethod()) || "HEAD".equalsIgnoreCase(req.getMethod());
-        if ((area != null && !held.contains(area)) || (path.equals("/roles") && !manager)
+        if ((area != null && !held.contains(area))
+                || ("/staff".equals(path) && !hasStaff)
+                || (path.equals("/roles") && !manager)
                 || (path.equals("/structure") && !structure)
                 || (path.equals("/courses") && !readMethod && !manager)
                 || (path.equals("/materials/review") && !reviewerOrAdmin)) {
             res.setStatus(HttpServletResponse.SC_FORBIDDEN);
+            req.setAttribute("roles", held);
+            req.setAttribute("activeRole", activeRole);
             req.getRequestDispatcher("/WEB-INF/views/forbidden.jsp").forward(req, res);
             return;
         }
+
+        Role effectiveRole = activeRole;
+        if ("/student".equals(path) && activeRole != Role.STUDENT) {
+            effectiveRole = Role.STUDENT;
+            session.setAttribute("activeRole", effectiveRole.code());
+        } else if ("/staff".equals(path) && !activeRole.isStaff()) {
+            effectiveRole = RoleRouting.resolveStaffRole(held, null, null).orElse(activeRole);
+            session.setAttribute("activeRole", effectiveRole.code());
+        }
+
         req.setAttribute("assignments", assignments);
         req.setAttribute("roles", held);
+        req.setAttribute("activeRole", effectiveRole);
         req.setAttribute("manager", manager);
         req.setAttribute("structure", structure);
         req.setAttribute("reviewerOrAdmin", reviewerOrAdmin);

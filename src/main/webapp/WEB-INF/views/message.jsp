@@ -59,10 +59,20 @@
               </c:if>
 
               <div class="flex flex-col sm:flex-row gap-gutter-sm pt-gutter-xs">
-                <a href="${pageContext.request.contextPath}/login"
-                  class="flex-1 inline-flex items-center justify-center px-5 py-2.5 rounded-md bg-light-secondary dark:bg-dark-secondary text-light-on-secondary dark:text-dark-on-secondary font-label text-label-lg shadow-sm transition-colors duration-state-change hover:bg-light-primary dark:hover:bg-dark-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-secondary">
-                  Go to Log In
-                </a>
+                <c:choose>
+                  <c:when test="${not empty sessionScope.userId}">
+                    <a href="${pageContext.request.contextPath}/home"
+                      class="flex-1 inline-flex items-center justify-center px-5 py-2.5 rounded-md bg-light-secondary dark:bg-dark-secondary text-light-on-secondary dark:text-dark-on-secondary font-label text-label-lg shadow-sm transition-colors duration-state-change hover:bg-light-primary dark:hover:bg-dark-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-secondary">
+                      Continue to Dashboard
+                    </a>
+                  </c:when>
+                  <c:otherwise>
+                    <a href="${pageContext.request.contextPath}/login"
+                      class="flex-1 inline-flex items-center justify-center px-5 py-2.5 rounded-md bg-light-secondary dark:bg-dark-secondary text-light-on-secondary dark:text-dark-on-secondary font-label text-label-lg shadow-sm transition-colors duration-state-change hover:bg-light-primary dark:hover:bg-dark-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-secondary">
+                      Go to Log In
+                    </a>
+                  </c:otherwise>
+                </c:choose>
                 <a href="${pageContext.request.contextPath}/"
                   class="inline-flex items-center justify-center px-5 py-2.5 rounded-md border border-light-outline-variant dark:border-dark-outline-variant text-light-primary dark:text-dark-primary font-label text-label-md hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
                   Back to Home

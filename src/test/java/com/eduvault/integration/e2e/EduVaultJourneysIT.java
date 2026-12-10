@@ -84,7 +84,7 @@ class EduVaultJourneysIT {
             uDao.markEmailVerified(c, hannaId);
         }
 
-        SessionMock hannaSess = login("hanna@edu.local", "StudentPass!99");
+        SessionMock hannaSess = login("hanna@edu.local", "StudentPass!99", "/eduvault/student");
         StudentServlet studentServlet = new StudentServlet();
 
         RequestMock profReq = new RequestMock("POST", "/student", "/profile", hannaSess)
@@ -96,7 +96,7 @@ class EduVaultJourneysIT {
 
         // Journey 2: Instructor logs in and submits a PDF lecture note via
         // MaterialsSubmitServlet
-        SessionMock insSess = login("instructor@test.eduvault.local", TestFixtures.DEFAULT_TEST_PASSWORD);
+        SessionMock insSess = login("instructor@test.eduvault.local", TestFixtures.DEFAULT_TEST_PASSWORD, "/eduvault/staff");
         MaterialsSubmitServlet submitServlet = initWithContext(new MaterialsSubmitServlet());
         byte[] content = "%PDF-1.7 Clean Architecture Slides".getBytes(StandardCharsets.UTF_8);
         RequestMock subReq = new RequestMock("POST", "/materials/submit", null, insSess)
@@ -121,7 +121,7 @@ class EduVaultJourneysIT {
         assertEquals(403, dispatchProtected(downloadServlet, earlyDl).status.get());
 
         // Journey 3: SE Dean logs in and approves the submitted material
-        SessionMock deanSess = login("sedean@test.eduvault.local", TestFixtures.DEFAULT_TEST_PASSWORD);
+        SessionMock deanSess = login("sedean@test.eduvault.local", TestFixtures.DEFAULT_TEST_PASSWORD, "/eduvault/staff");
         MaterialsReviewServlet reviewServlet = new MaterialsReviewServlet();
         ResponseMock revRes = dispatchProtected(reviewServlet,
                 new RequestMock("POST", "/materials/review", null, deanSess)
@@ -159,7 +159,7 @@ class EduVaultJourneysIT {
 
         // Journey 5: College Admin promotes Hanna from Student -> Instructor on SE301
         // offering
-        SessionMock colAdminSess = login("collegeadmin@test.eduvault.local", TestFixtures.DEFAULT_TEST_PASSWORD);
+        SessionMock colAdminSess = login("collegeadmin@test.eduvault.local", TestFixtures.DEFAULT_TEST_PASSWORD, "/eduvault/staff");
         RolesServlet rolesServlet = new RolesServlet();
         RequestMock grantReq = new RequestMock("POST", "/roles", null, colAdminSess)
                 .withParam("csrf", csrf(colAdminSess))
@@ -181,7 +181,7 @@ class EduVaultJourneysIT {
         assertTrue(hannaSess.invalidated);
     }
 
-    private SessionMock login(String email, String password) throws Exception {
+    private SessionMock login(String email, String password, String expectedRedirect) throws Exception {
         SessionMock sess = new SessionMock();
         LoginServlet loginServlet = new LoginServlet();
         getCsrfAndDispatch(loginServlet, new RequestMock("GET", "/login", null, sess));
@@ -189,7 +189,7 @@ class EduVaultJourneysIT {
                 .withParam("csrf", csrf(sess))
                 .withParam("email", email)
                 .withParam("password", password));
-        assertEquals("/eduvault/home", res.redirectedTo.get(), "Login failed for " + email);
+        assertEquals(expectedRedirect, res.redirectedTo.get(), "Login redirect mismatch for " + email);
         return sess;
     }
 

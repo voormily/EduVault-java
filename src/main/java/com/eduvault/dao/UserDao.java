@@ -1,6 +1,7 @@
 package com.eduvault.dao;
 
 import com.eduvault.model.Program;
+import com.eduvault.model.Role;
 import com.eduvault.model.User;
 
 import java.sql.Connection;
@@ -8,6 +9,7 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.sql.Types;
 import java.util.Locale;
 import java.util.Optional;
 
@@ -74,6 +76,32 @@ public class UserDao {
 
     public void touchLastLogin(Connection c, int userId) throws SQLException {
         update(c, "UPDATE users SET last_login_at = UTC_TIMESTAMP() WHERE id = ?", userId);
+    }
+
+    public Optional<Role> findLastRole(Connection c, int userId) throws SQLException {
+        String sql = "SELECT last_role FROM users WHERE id = ?";
+        try (PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setInt(1, userId);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (!rs.next()) {
+                    return Optional.empty();
+                }
+                return Optional.ofNullable(Role.fromCodeOrNull(rs.getString(1)));
+            }
+        }
+    }
+
+    public void updateLastRole(Connection c, int userId, Role role) throws SQLException {
+        String sql = "UPDATE users SET last_role = ? WHERE id = ?";
+        try (PreparedStatement ps = c.prepareStatement(sql)) {
+            if (role == null) {
+                ps.setNull(1, Types.VARCHAR);
+            } else {
+                ps.setString(1, role.code());
+            }
+            ps.setInt(2, userId);
+            ps.executeUpdate();
+        }
     }
 
     public void updateFullName(Connection c, int userId, String fullName) throws SQLException {

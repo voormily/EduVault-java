@@ -1,0 +1,77 @@
+<%@ page pageEncoding="UTF-8" %>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<%@ taglib prefix="fn" uri="jakarta.tags.functions" %>
+<c:if test="${not empty activeRole}">
+  <c:choose>
+    <c:when test="${fn:length(roles) > 1}">
+      <div class="relative">
+        <button id="role-switcher-btn" type="button"
+                aria-haspopup="menu" aria-expanded="false" aria-controls="role-switcher-menu"
+                class="inline-flex items-center gap-xs sm:gap-sm px-sm sm:px-md py-xs rounded border border-light-border dark:border-dark-border bg-light-surface-subtle dark:bg-dark-surface-subtle hover:border-light-accent dark:hover:border-dark-accent text-light-on-surface dark:text-dark-on-surface font-label text-label-md transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-accent dark:focus-visible:ring-dark-accent">
+          <span class="hidden sm:inline text-light-on-surface-muted dark:text-dark-on-surface-muted">Viewing as:</span>
+          <span class="text-light-accent dark:text-dark-accent font-semibold truncate max-w-[120px] sm:max-w-none"><c:out value="${activeRole.label}" /></span>
+          <span class="material-symbols-outlined text-[18px] text-light-on-surface-muted dark:text-dark-on-surface-muted shrink-0" aria-hidden="true">expand_more</span>
+        </button>
+
+        <div id="role-switcher-menu" role="menu" hidden
+             class="absolute right-0 mt-sm w-60 rounded bg-light-card dark:bg-dark-card border border-light-border dark:border-dark-border shadow-md p-xs z-40">
+          <div class="px-md py-xs border-b border-light-border/60 dark:border-dark-border/60 mb-xs">
+            <span class="font-label text-label-sm uppercase tracking-wider text-light-on-surface-muted dark:text-dark-on-surface-muted">Switch view</span>
+          </div>
+          <c:forEach var="r" items="${roles}">
+            <form method="post" action="${pageContext.request.contextPath}/role/switch" class="m-0">
+              <input type="hidden" name="csrf" value="${sessionScope.csrf}">
+              <input type="hidden" name="role" value="${r.code}">
+              <button type="submit" role="menuitem"
+                      <c:if test="${r == activeRole}">aria-current="true"</c:if>
+                      class="w-full flex items-center justify-between gap-sm px-md py-sm rounded-sm font-label text-label-md text-left transition-colors duration-state-change ${r == activeRole ? 'bg-light-accent-container dark:bg-dark-accent-container text-light-on-accent-container dark:text-dark-on-accent-container' : 'text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-subtle dark:hover:bg-dark-surface-subtle'}">
+                <span class="truncate"><c:out value="${r.label}" /></span>
+                <c:if test="${r == activeRole}">
+                  <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">check</span>
+                </c:if>
+              </button>
+            </form>
+          </c:forEach>
+        </div>
+      </div>
+
+      <script>
+        (function () {
+          var roleBtn = document.getElementById('role-switcher-btn');
+          var roleMenu = document.getElementById('role-switcher-menu');
+          if (!roleBtn || !roleMenu) return;
+          function closeRoleMenu() {
+            roleMenu.setAttribute('hidden', '');
+            roleBtn.setAttribute('aria-expanded', 'false');
+          }
+          roleBtn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            if (roleMenu.hasAttribute('hidden')) {
+              roleMenu.removeAttribute('hidden');
+              roleBtn.setAttribute('aria-expanded', 'true');
+            } else {
+              closeRoleMenu();
+            }
+          });
+          document.addEventListener('click', function (e) {
+            if (!roleBtn.contains(e.target) && !roleMenu.contains(e.target)) {
+              closeRoleMenu();
+            }
+          });
+          document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && !roleMenu.hasAttribute('hidden')) {
+              closeRoleMenu();
+              roleBtn.focus();
+            }
+          });
+        })();
+      </script>
+    </c:when>
+    <c:otherwise>
+      <span class="inline-flex items-center gap-xs px-sm sm:px-md py-xs rounded border border-light-border dark:border-dark-border bg-light-surface-subtle dark:bg-dark-surface-subtle font-label text-label-md text-light-on-surface dark:text-dark-on-surface">
+        <span class="hidden sm:inline text-light-on-surface-muted dark:text-dark-on-surface-muted">Viewing as:</span>
+        <span class="text-light-accent dark:text-dark-accent font-semibold"><c:out value="${activeRole.label}" /></span>
+      </span>
+    </c:otherwise>
+  </c:choose>
+</c:if>

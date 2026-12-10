@@ -78,13 +78,6 @@
     </div>
 
     <div class="flex flex-col gap-md">
-      <c:if test="${manager or reviewerOrAdmin or fn:length(roles) > 1}">
-        <a href="${base}/home"
-           class="flex items-center justify-between px-md py-sm rounded border border-light-border dark:border-dark-border text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-subtle dark:hover:bg-dark-surface-subtle font-label text-label-md transition-colors duration-state-change">
-          <span>Workspace hub</span>
-          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">apps</span>
-        </a>
-      </c:if>
       <div class="p-md rounded bg-light-surface-subtle dark:bg-dark-surface-subtle border border-light-border dark:border-dark-border flex flex-col gap-xs">
         <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">Academic integrity</span>
         <p class="font-body text-body-sm text-light-on-surface-muted dark:text-dark-on-surface-muted text-balance">Only upload notes and past papers permitted by department policy.</p>
@@ -119,6 +112,8 @@
 
         <%@ include file="/WEB-INF/jspf/theme-switch.jspf" %>
 
+        <%@ include file="/WEB-INF/jspf/role-switcher.jspf" %>
+
         <!-- Avatar Menu -->
         <div class="relative">
           <button id="avatar-menu-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="avatar-menu"
@@ -146,13 +141,6 @@
               <span class="material-symbols-outlined text-[18px]" aria-hidden="true">settings</span>
               <span>Settings</span>
             </a>
-            <c:if test="${manager or reviewerOrAdmin or fn:length(roles) > 1}">
-              <a href="${base}/home" role="menuitem"
-                 class="flex items-center gap-sm px-md py-sm rounded-sm font-body text-body-md text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-subtle dark:hover:bg-dark-surface-subtle">
-                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">apps</span>
-                <span>Workspaces</span>
-              </a>
-            </c:if>
             <div class="my-xs border-t border-light-border dark:border-dark-border"></div>
             <form method="post" action="${base}/logout" class="m-0">
               <input type="hidden" name="csrf" value="${sessionScope.csrf}">

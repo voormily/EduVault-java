@@ -14,7 +14,8 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.*;
 
 /**
- * Unit tests for TokenDao and PasswordResetDao (covering MySQL-specific INTERVAL / TIMESTAMPDIFF SQL).
+ * Unit tests for TokenDao and PasswordResetDao (covering MySQL-specific
+ * INTERVAL / TIMESTAMPDIFF SQL).
  */
 class TokenAndResetDaoUnitTest {
 
@@ -67,12 +68,14 @@ class TokenAndResetDaoUnitTest {
         ResultSet rsValid = mock(ResultSet.class);
         ResultSet rsFind = mock(ResultSet.class);
 
-        when(c.prepareStatement(contains("UPDATE password_resets SET used_at = UTC_TIMESTAMP() WHERE user_id"))).thenReturn(psRevokeOld);
+        when(c.prepareStatement(contains("UPDATE password_resets SET used_at = UTC_TIMESTAMP() WHERE user_id")))
+                .thenReturn(psRevokeOld);
         when(c.prepareStatement(contains("INSERT INTO password_resets"))).thenReturn(psInsert);
         when(c.prepareStatement(contains("SELECT COUNT(*)"))).thenReturn(psCooldown);
         when(c.prepareStatement(contains("SELECT 1 FROM password_resets"))).thenReturn(psValid);
         when(c.prepareStatement(contains("SELECT user_id FROM password_resets"))).thenReturn(psFind);
-        when(c.prepareStatement(contains("UPDATE password_resets SET used_at = UTC_TIMESTAMP() WHERE token_hash"))).thenReturn(psUse);
+        when(c.prepareStatement(contains("UPDATE password_resets SET used_at = UTC_TIMESTAMP() WHERE token_hash")))
+                .thenReturn(psUse);
 
         when(psCooldown.executeQuery()).thenReturn(rsCooldown);
         when(rsCooldown.next()).thenReturn(true);

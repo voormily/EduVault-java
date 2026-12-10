@@ -49,10 +49,25 @@
               </c:if>
 
               <div class="flex flex-col sm:flex-row gap-gutter-sm">
-                <a href="${pageContext.request.contextPath}/home"
-                  class="flex-1 inline-flex items-center justify-center px-5 py-2.5 rounded-md bg-light-secondary dark:bg-dark-secondary text-light-on-secondary dark:text-dark-on-secondary font-label text-label-lg shadow-sm transition-colors duration-state-change hover:bg-light-primary dark:hover:bg-dark-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-secondary">
-                  Dashboard
-                </a>
+                <c:choose>
+                  <c:when test="${noRoles or empty roles}">
+                    <c:if test="${not empty sessionScope.userId}">
+                      <form method="post" action="${pageContext.request.contextPath}/logout" class="flex-1 m-0">
+                        <input type="hidden" name="csrf" value="${sessionScope.csrf}">
+                        <button type="submit"
+                          class="w-full inline-flex items-center justify-center px-5 py-2.5 rounded-md bg-light-secondary dark:bg-dark-secondary text-light-on-secondary dark:text-dark-on-secondary font-label text-label-lg shadow-sm transition-colors duration-state-change hover:bg-light-primary dark:hover:bg-dark-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-secondary">
+                          Log out
+                        </button>
+                      </form>
+                    </c:if>
+                  </c:when>
+                  <c:otherwise>
+                    <a href="${pageContext.request.contextPath}${not empty activeRole ? (activeRole.code == 'student' ? '/student' : '/staff') : '/home'}"
+                      class="flex-1 inline-flex items-center justify-center px-5 py-2.5 rounded-md bg-light-secondary dark:bg-dark-secondary text-light-on-secondary dark:text-dark-on-secondary font-label text-label-lg shadow-sm transition-colors duration-state-change hover:bg-light-primary dark:hover:bg-dark-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-secondary">
+                      Dashboard
+                    </a>
+                  </c:otherwise>
+                </c:choose>
                 <a href="${pageContext.request.contextPath}/"
                   class="inline-flex items-center justify-center px-5 py-2.5 rounded-md border border-light-outline-variant dark:border-dark-outline-variant text-light-primary dark:text-dark-primary font-label text-label-md hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
                   Back to Home

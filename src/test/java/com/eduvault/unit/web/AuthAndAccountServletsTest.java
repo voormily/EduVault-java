@@ -1,9 +1,13 @@
 package com.eduvault.unit.web;
 
+import com.eduvault.model.Assignment;
+import com.eduvault.model.Role;
+import com.eduvault.model.Scope;
 import com.eduvault.model.User;
 import com.eduvault.service.AccountService;
 import com.eduvault.service.AuthException;
 import com.eduvault.service.AuthService;
+import com.eduvault.service.RoleService;
 import com.eduvault.testutil.ServletMocks.RequestMock;
 import com.eduvault.testutil.ServletMocks.ResponseMock;
 import com.eduvault.testutil.ServletMocks.SessionMock;
@@ -28,10 +32,18 @@ class AuthAndAccountServletsTest {
     @Test
     void loginAndLogoutManageSessionStateAndRedirects() throws Exception {
         User u = new User(12, "stu@edu.local", "Student Name", "hash", true, true);
+        List<Assignment> stuRoles = List.of(new Assignment(1, 12, Role.STUDENT, new Scope(2, 2, 1, "SE")));
+        AuthService.UnverifiedException unvEx = mock(AuthService.UnverifiedException.class);
+        when(unvEx.emailFailed()).thenReturn(false);
         try (MockedConstruction<AuthService> authMock = mockConstruction(AuthService.class, (svc, ctx) -> {
             when(svc.login("stu@edu.local", "Good1234!")).thenReturn(u);
             when(svc.login("stu@edu.local", "BadPass")).thenThrow(new AuthException("Invalid email or password."));
-        })) {
+            when(svc.login("unv@edu.local", "Good1234!")).thenThrow(unvEx);
+        });
+             MockedConstruction<RoleService> roleMock = mockConstruction(RoleService.class, (svc, ctx) -> {
+                 when(svc.current(12)).thenReturn(java.util.Optional.of(new RoleService.Current(u, stuRoles)));
+                 when(svc.lastRole(12)).thenReturn(java.util.Optional.empty());
+             })) {
             LoginServlet login = new LoginServlet();
 
             SessionMock sess = new SessionMock();
@@ -41,9 +53,10 @@ class AuthAndAccountServletsTest {
                     .withParam("password", "Good1234!");
             ResponseMock okRes = new ResponseMock();
             login.service(okPost.request, okRes.response);
-            assertEquals("/eduvault/home", okRes.redirectedTo.get());
+            assertEquals("/eduvault/student", okRes.redirectedTo.get());
             assertEquals(12, sess.attrs.get("userId"));
             assertEquals("Student Name", sess.attrs.get("userName"));
+            assertEquals("student", sess.attrs.get("activeRole"));
             assertNotEquals(oldId, sess.id.get(), "Login must rotate session id");
 
             RequestMock badPost = new RequestMock("POST", "/login", null, new SessionMock())
@@ -53,6 +66,16 @@ class AuthAndAccountServletsTest {
             login.service(badPost.request, badRes.response);
             assertEquals("Invalid email or password.", badPost.attrs.get("error"));
             assertEquals("/WEB-INF/views/login.jsp", badPost.forwardedTo.get());
+
+            SessionMock unvSess = new SessionMock();
+            RequestMock unvPost = new RequestMock("POST", "/login", null, unvSess)
+                    .withParam("email", "unv@edu.local")
+                    .withParam("password", "Good1234!");
+            ResponseMock unvRes = new ResponseMock();
+            login.service(unvPost.request, unvRes.response);
+            assertEquals("/eduvault/verify/resend", unvRes.redirectedTo.get());
+            assertNull(unvSess.attrs.get("userId"));
+            assertEquals("unv@edu.local", unvSess.attrs.get("pendingEmail"));
 
             LogoutServlet logout = new LogoutServlet();
             RequestMock outReq = new RequestMock("POST", "/logout", null, sess);

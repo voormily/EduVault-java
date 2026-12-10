@@ -88,6 +88,7 @@ CREATE TABLE IF NOT EXISTS users (
     active BOOLEAN NOT NULL DEFAULT TRUE,
     email_verified_at TIMESTAMP NULL,
     last_login_at TIMESTAMP,
+    last_role VARCHAR(30) NULL DEFAULT NULL,
     college_id INT,
     department_id INT,
     program_id INT,

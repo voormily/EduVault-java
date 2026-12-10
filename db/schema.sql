@@ -88,6 +88,7 @@ CREATE TABLE users (
     google_sub VARCHAR(255) UNIQUE,
     active BOOLEAN NOT NULL DEFAULT TRUE,
     last_login_at DATETIME,
+    last_role VARCHAR(30) NULL DEFAULT NULL,
     college_id INT,
     department_id INT,
     program_id INT,

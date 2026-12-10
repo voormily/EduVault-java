@@ -3,6 +3,7 @@ package com.eduvault.web;
 import com.eduvault.model.User;
 import com.eduvault.service.AuthException;
 import com.eduvault.service.AuthService;
+import com.eduvault.service.RoleService;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
@@ -16,6 +17,7 @@ import java.sql.SQLException;
 @WebServlet("/login")
 public class LoginServlet extends HttpServlet {
     private final AuthService auth = new AuthService();
+    private final RoleService roleService = new RoleService();
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse res) throws ServletException, IOException {
@@ -30,7 +32,8 @@ public class LoginServlet extends HttpServlet {
             HttpSession session = req.getSession();
             session.setAttribute("userId", user.id());
             session.setAttribute("userName", user.fullName());
-            res.sendRedirect(req.getContextPath() + "/home");
+            session.removeAttribute("activeRole");
+            PortalRouter.redirectForUser(req, res, user.id(), roleService);
         } catch (AuthService.UnverifiedException e) {
             req.getSession().setAttribute("pendingEmail", req.getParameter("email").strip());
             res.sendRedirect(req.getContextPath() + "/verify/resend" + (e.emailFailed() ? "?failed=1" : ""));

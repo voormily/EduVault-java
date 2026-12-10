@@ -1,9 +1,13 @@
 package com.eduvault.unit.web;
 
+import com.eduvault.model.Assignment;
 import com.eduvault.model.Role;
+import com.eduvault.model.Scope;
+import com.eduvault.model.User;
 import com.eduvault.service.AccountService;
 import com.eduvault.service.AuthException;
 import com.eduvault.service.MaterialService;
+import com.eduvault.service.RoleService;
 import com.eduvault.service.StudentService;
 import com.eduvault.testutil.ServletMocks.RequestMock;
 import com.eduvault.testutil.ServletMocks.ResponseMock;
@@ -44,10 +48,20 @@ class PortalServletsTest {
         landing.service(lReq.request, new ResponseMock().response);
         assertEquals("/WEB-INF/views/landing.jsp", lReq.forwardedTo.get());
 
-        HomeServlet home = new HomeServlet();
-        RequestMock hReq = new RequestMock("GET", "/home", null, null);
-        home.service(hReq.request, new ResponseMock().response);
-        assertEquals("/WEB-INF/views/home.jsp", hReq.forwardedTo.get());
+        User stu = new User(5, "stu@edu.local", "Student", "hash", true, true);
+        List<Assignment> stuRoles = List.of(new Assignment(1, 5, Role.STUDENT, new Scope(2, 2, 1, "SE")));
+        try (MockedConstruction<RoleService> rl = mockConstruction(RoleService.class, (svc, ctx) -> {
+            when(svc.current(5)).thenReturn(java.util.Optional.of(new RoleService.Current(stu, stuRoles)));
+            when(svc.lastRole(5)).thenReturn(java.util.Optional.empty());
+        })) {
+            HomeServlet home = new HomeServlet();
+            SessionMock sess = new SessionMock();
+            sess.attrs.put("userId", 5);
+            RequestMock hReq = new RequestMock("GET", "/home", null, sess);
+            ResponseMock hRes = new ResponseMock();
+            home.service(hReq.request, hRes.response);
+            assertEquals("/eduvault/student", hRes.redirectedTo.get());
+        }
 
         AreaServlet area = new AreaServlet();
         RequestMock aReq = new RequestMock("GET", "/dean", null, null);

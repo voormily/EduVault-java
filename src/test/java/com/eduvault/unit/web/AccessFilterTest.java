@@ -63,6 +63,7 @@ class AccessFilterTest {
         try (MockedConstruction<RoleService> mocked = mockConstruction(RoleService.class, (svc, ctx) -> {
             when(svc.current(5)).thenReturn(Optional.of(new RoleService.Current(activeUser, List.of(studentRole))));
             when(svc.current(6)).thenReturn(Optional.of(new RoleService.Current(activeUser, List.of(deanRole))));
+            when(svc.current(7)).thenReturn(Optional.of(new RoleService.Current(activeUser, List.of())));
         })) {
             AccessFilter filter = new AccessFilter();
             FilterChain chain = mock(FilterChain.class);
@@ -76,7 +77,7 @@ class AccessFilterTest {
             ResponseMock okCourseRead = runFilter(filter, "GET", "/courses", stuSess, chain);
             assertEquals(200, okCourseRead.status.get());
 
-            for (String path : List.of("/instructor", "/dean", "/college", "/admin", "/roles", "/structure", "/materials/review")) {
+            for (String path : List.of("/staff", "/instructor", "/dean", "/college", "/admin", "/roles", "/structure", "/materials/review")) {
                 ResponseMock denied = runFilter(filter, "GET", path, stuSess, chain);
                 assertEquals(403, denied.status.get(), "Expected 403 for student on " + path);
             }
@@ -85,12 +86,24 @@ class AccessFilterTest {
 
             SessionMock deanSess = new SessionMock();
             deanSess.attrs.put("userId", 6);
+            deanSess.attrs.put("activeRole", "instructor"); // stale session role falls back to held dean role
 
+            assertEquals(200, runFilter(filter, "GET", "/staff", deanSess, chain).status.get());
+            assertEquals("department_dean", deanSess.attrs.get("activeRole"));
             assertEquals(200, runFilter(filter, "GET", "/dean", deanSess, chain).status.get());
             assertEquals(200, runFilter(filter, "POST", "/courses", deanSess, chain).status.get());
             assertEquals(200, runFilter(filter, "GET", "/materials/review", deanSess, chain).status.get());
             assertEquals(403, runFilter(filter, "GET", "/student", deanSess, chain).status.get());
             assertEquals(403, runFilter(filter, "GET", "/structure", deanSess, chain).status.get());
+
+            SessionMock zeroRoleSess = new SessionMock();
+            zeroRoleSess.attrs.put("userId", 7);
+            RequestMock zeroReq = new RequestMock("GET", "/home", null, zeroRoleSess);
+            ResponseMock zeroRes = new ResponseMock();
+            filter.doFilter(zeroReq.request, zeroRes.response, chain);
+            assertEquals(403, zeroRes.status.get());
+            assertEquals(Boolean.TRUE, zeroReq.attrs.get("noRoles"));
+            assertEquals("/WEB-INF/views/forbidden.jsp", zeroReq.forwardedTo.get());
         }
     }
 

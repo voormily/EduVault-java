@@ -1,4 +1,4 @@
-﻿/** @type {import('tailwindcss').Config} */
+/** @type {import('tailwindcss').Config} */
 globalThis.tailwind = globalThis.tailwind || {};
 globalThis.tailwind.config = {
   darkMode: 'class',

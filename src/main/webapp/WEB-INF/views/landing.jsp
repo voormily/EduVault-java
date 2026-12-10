@@ -167,9 +167,12 @@
                 <div class="lg:col-span-6">
                   <div
                     class="rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container p-gutter-md border border-light-outline-variant/60 dark:border-dark-outline-variant/60 shadow-sm">
-                    <img src="${pageContext.request.contextPath}/assets/img/hero-illustration.jpg"
+                    <img src="${pageContext.request.contextPath}/assets/img/hero-illustration-light.png"
                       alt="Editorial illustration of EduVault's structured academic resource interface connecting course materials, digital documents, and academic users"
-                      width="1200" height="896" fetchpriority="high" class="w-full h-auto rounded-lg object-cover">
+                      width="1200" height="896" fetchpriority="high" class="block w-full h-auto rounded-lg object-cover dark:hidden">
+                    <img src="${pageContext.request.contextPath}/assets/img/hero-illustration-dark.png"
+                      alt="Editorial illustration of EduVault's structured academic resource interface connecting course materials, digital documents, and academic users"
+                      width="1200" height="896" fetchpriority="high" class="hidden dark:block w-full h-auto rounded-lg object-cover">
                   </div>
                 </div>
               </div>
@@ -363,9 +366,12 @@
                 <div class="lg:col-span-6">
                   <div
                     class="rounded-xl bg-light-surface-container-low dark:bg-dark-surface-container p-gutter-md border border-light-outline-variant/50 dark:border-dark-outline-variant/50">
-                    <img src="${pageContext.request.contextPath}/assets/img/feature-library.png"
+                    <img src="${pageContext.request.contextPath}/assets/img/feature-library-light.png"
                       alt="Illustration of EduVault's centralized academic library and folder taxonomy" width="1200"
-                      height="896" loading="lazy" class="w-full h-auto rounded-lg object-cover">
+                      height="896" loading="lazy" class="block w-full h-auto rounded-lg object-cover dark:hidden">
+                    <img src="${pageContext.request.contextPath}/assets/img/feature-library-dark.png"
+                      alt="Illustration of EduVault's centralized academic library and folder taxonomy" width="1200"
+                      height="896" loading="lazy" class="hidden dark:block w-full h-auto rounded-lg object-cover">
                   </div>
                 </div>
                 <div class="lg:col-span-6 flex flex-col gap-gutter-xl">
@@ -437,9 +443,12 @@
                 <div class="lg:col-span-6 order-1 lg:order-2">
                   <div
                     class="rounded-xl bg-light-surface-container-low dark:bg-dark-surface-container p-gutter-md border border-light-outline-variant/50 dark:border-dark-outline-variant/50">
-                    <img src="${pageContext.request.contextPath}/assets/img/feature-structure.jpg"
+                    <img src="${pageContext.request.contextPath}/assets/img/feature-structure-light.png"
                       alt="Illustration of EduVault's institutional academic structure connecting colleges, departments, programs, and course offerings"
-                      width="1200" height="896" loading="lazy" class="w-full h-auto rounded-lg object-cover">
+                      width="1200" height="896" loading="lazy" class="block w-full h-auto rounded-lg object-cover dark:hidden">
+                    <img src="${pageContext.request.contextPath}/assets/img/feature-structure-dark.png"
+                      alt="Illustration of EduVault's institutional academic structure connecting colleges, departments, programs, and course offerings"
+                      width="1200" height="896" loading="lazy" class="hidden dark:block w-full h-auto rounded-lg object-cover">
                   </div>
                 </div>
               </div>

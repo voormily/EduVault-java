@@ -236,13 +236,13 @@ public class MaterialDao {
             }
         }
         String escaped = trimmed
-                .replace("\\", "\\\\")
-                .replace("%", "\\%")
-                .replace("_", "\\_");
+                .replace("!", "!!")
+                .replace("%", "!%")
+                .replace("_", "!_");
         String pattern = "%" + escaped + "%";
         String sql = BASE_SELECT + """
                  WHERE m.status IN ('APPROVED', 'DEPRECATED')
-                   AND (m.title LIKE ? ESCAPE '\\\\' OR c.code LIKE ? ESCAPE '\\\\' OR c.title LIKE ? ESCAPE '\\\\')
+                   AND (m.title LIKE ? ESCAPE '!' OR c.code LIKE ? ESCAPE '!' OR c.title LIKE ? ESCAPE '!')
                  ORDER BY m.status ASC, c.code, m.is_official DESC, m.created_at DESC
                  LIMIT 100
                 """;

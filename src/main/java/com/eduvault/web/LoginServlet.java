@@ -31,6 +31,9 @@ public class LoginServlet extends HttpServlet {
             session.setAttribute("userId", user.id());
             session.setAttribute("userName", user.fullName());
             res.sendRedirect(req.getContextPath() + "/home");
+        } catch (AuthService.UnverifiedException e) {
+            req.getSession().setAttribute("pendingEmail", req.getParameter("email").strip());
+            res.sendRedirect(req.getContextPath() + "/verify/resend" + (e.emailFailed() ? "?failed=1" : ""));
         } catch (AuthException e) {
             req.setAttribute("error", e.getMessage());
             doGet(req, res);

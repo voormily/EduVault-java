@@ -69,11 +69,11 @@ public class CourseDao {
             return findAll(c);
         }
         String escaped = trimmed
-                .replace("\\", "\\\\")
-                .replace("%", "\\%")
-                .replace("_", "\\_");
+                .replace("!", "!!")
+                .replace("%", "!%")
+                .replace("_", "!_");
         String pattern = "%" + escaped + "%";
-        String sql = BASE_SELECT + " WHERE c.code LIKE ? ESCAPE '\\\\' OR c.title LIKE ? ESCAPE '\\\\' ORDER BY d.code, c.code";
+        String sql = BASE_SELECT + " WHERE c.code LIKE ? ESCAPE '!' OR c.title LIKE ? ESCAPE '!' ORDER BY d.code, c.code";
         try (PreparedStatement ps = c.prepareStatement(sql)) {
             ps.setString(1, pattern);
             ps.setString(2, pattern);

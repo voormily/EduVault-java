@@ -23,12 +23,12 @@ public class RegisterServlet extends HttpServlet {
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse res) throws ServletException, IOException {
         try {
-            String message = auth.register(
+            boolean sent = auth.register(
                     req.getParameter("fullName"), req.getParameter("email"),
                     req.getParameter("password"), req.getParameter("confirm"),
                     req.getParameter("programId"), req.getParameter("entryYear"));
-            req.setAttribute("message", message);
-            req.getRequestDispatcher("/WEB-INF/views/message.jsp").forward(req, res);
+            req.getSession().setAttribute("pendingEmail", req.getParameter("email").strip());
+            res.sendRedirect(req.getContextPath() + "/verify/resend" + (sent ? "" : "?failed=1"));
         } catch (AuthException e) {
             req.setAttribute("error", e.getMessage());
             show(req, res);

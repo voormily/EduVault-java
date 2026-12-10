@@ -12,6 +12,7 @@ call "%CATALINA_HOME%\bin\shutdown.bat"
 timeout /t 5 /nobreak >nul
 
 if exist "%CATALINA_HOME%\webapps\eduvault" rmdir /s /q "%CATALINA_HOME%\webapps\eduvault"
+if exist "%CATALINA_HOME%\work\Catalina\localhost\eduvault" rmdir /s /q "%CATALINA_HOME%\work\Catalina\localhost\eduvault"
 copy /y target\eduvault.war "%CATALINA_HOME%\webapps\"
 if errorlevel 1 exit /b 1
 

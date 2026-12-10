@@ -12,7 +12,10 @@ import jakarta.mail.internet.MimeMessage;
 import java.util.Properties;
 import java.util.logging.Logger;
 
-/** Sends mail over SMTP. Without SMTP_USER, the message is only written to the Tomcat log. */
+/**
+ * Sends mail over SMTP. Without SMTP_USER, the message is only written to the
+ * Tomcat log.
+ */
 public final class Mailer {
     private static final Logger LOG = Logger.getLogger(Mailer.class.getName());
 
@@ -48,6 +51,7 @@ public final class Mailer {
         message.setSubject(subject, "UTF-8");
         message.setText(body, "UTF-8");
         Transport.send(message);
+        LOG.info("SMTP accepted mail from " + user + " to " + to);
     }
 
     public static String env(String name, String fallback) {

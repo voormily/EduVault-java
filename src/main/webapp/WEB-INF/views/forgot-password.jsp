@@ -44,7 +44,7 @@
                 <div class="flex flex-col gap-xs">
                   <h1 class="font-headline text-headline-md text-light-primary dark:text-dark-primary">Forgot password</h1>
                   <p class="font-body text-body-md text-light-on-surface-muted dark:text-dark-on-surface-muted">
-                    Enter your university email address and we will send reset instructions.
+                    Enter your email address and we will send reset instructions.
                   </p>
                 </div>
 
@@ -56,7 +56,7 @@
                 </c:if>
 
                 <div class="flex flex-col gap-xs">
-                  <label for="forgot-email" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">University email</label>
+                  <label for="forgot-email" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">Email</label>
                   <input id="forgot-email" name="email" type="email" required autocomplete="email"
                          value="<c:out value='${param.email}'/>"
                          placeholder="name@eduvault.edu"

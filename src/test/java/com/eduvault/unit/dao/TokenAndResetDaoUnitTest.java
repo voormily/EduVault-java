@@ -10,7 +10,6 @@ import java.sql.ResultSet;
 import java.util.OptionalInt;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.*;
 
 /**

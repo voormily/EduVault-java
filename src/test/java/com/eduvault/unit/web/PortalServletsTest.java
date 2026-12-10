@@ -65,9 +65,9 @@ class PortalServletsTest {
 
         AreaServlet area = new AreaServlet();
         RequestMock aReq = new RequestMock("GET", "/dean", null, null);
-        area.service(aReq.request, new ResponseMock().response);
-        assertEquals(Role.DEPARTMENT_DEAN, aReq.attrs.get("area"));
-        assertEquals("/WEB-INF/views/area.jsp", aReq.forwardedTo.get());
+        ResponseMock aRes = new ResponseMock();
+        area.service(aReq.request, aRes.response);
+        assertEquals("/eduvault/staff", aRes.redirectedTo.get());
     }
 
     @Test

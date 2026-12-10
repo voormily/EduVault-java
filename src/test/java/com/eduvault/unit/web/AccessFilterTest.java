@@ -74,10 +74,7 @@ class AccessFilterTest {
             ResponseMock okStudent = runFilter(filter, "GET", "/student", stuSess, chain);
             assertEquals(200, okStudent.status.get());
 
-            ResponseMock okCourseRead = runFilter(filter, "GET", "/courses", stuSess, chain);
-            assertEquals(200, okCourseRead.status.get());
-
-            for (String path : List.of("/staff", "/instructor", "/dean", "/college", "/admin", "/roles", "/structure", "/materials/review")) {
+            for (String path : List.of("/staff", "/instructor", "/dean", "/college", "/admin", "/roles", "/structure", "/courses", "/materials/review")) {
                 ResponseMock denied = runFilter(filter, "GET", path, stuSess, chain);
                 assertEquals(403, denied.status.get(), "Expected 403 for student on " + path);
             }
@@ -91,10 +88,12 @@ class AccessFilterTest {
             assertEquals(200, runFilter(filter, "GET", "/staff", deanSess, chain).status.get());
             assertEquals("department_dean", deanSess.attrs.get("activeRole"));
             assertEquals(200, runFilter(filter, "GET", "/dean", deanSess, chain).status.get());
-            assertEquals(200, runFilter(filter, "POST", "/courses", deanSess, chain).status.get());
-            assertEquals(200, runFilter(filter, "GET", "/materials/review", deanSess, chain).status.get());
             assertEquals(403, runFilter(filter, "GET", "/student", deanSess, chain).status.get());
-            assertEquals(403, runFilter(filter, "GET", "/structure", deanSess, chain).status.get());
+            for (String mgmtPath : List.of("/roles", "/structure", "/courses", "/materials/review")) {
+                assertEquals(403, runFilter(filter, "GET", mgmtPath, deanSess, chain).status.get(),
+                        "Expected 403 on desktop-only management route " + mgmtPath);
+                assertEquals(403, runFilter(filter, "POST", mgmtPath, deanSess, chain).status.get());
+            }
 
             SessionMock zeroRoleSess = new SessionMock();
             zeroRoleSess.attrs.put("userId", 7);

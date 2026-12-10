@@ -1,6 +1,10 @@
 package com.eduvault.integration.e2e;
 
 import com.eduvault.dao.CourseOfferingDao;
+import com.eduvault.dao.RoleDao;
+import com.eduvault.model.Assignment;
+import com.eduvault.service.MaterialService;
+import com.eduvault.service.RoleService;
 import com.eduvault.testutil.ServletMocks.RequestMock;
 import com.eduvault.testutil.ServletMocks.ResponseMock;
 import com.eduvault.testutil.ServletMocks.SessionMock;
@@ -120,16 +124,21 @@ class EduVaultJourneysIT {
         RequestMock earlyDl = new RequestMock("GET", "/materials/download", null, hannaSess).withParam("id", "1");
         assertEquals(403, dispatchProtected(downloadServlet, earlyDl).status.get());
 
-        // Journey 3: SE Dean logs in and approves the submitted material
+        // Journey 3: Web /materials/review is blocked (desktop-only); SE Dean approves via desktop service
         SessionMock deanSess = login("sedean@test.eduvault.local", TestFixtures.DEFAULT_TEST_PASSWORD, "/eduvault/staff");
         MaterialsReviewServlet reviewServlet = new MaterialsReviewServlet();
-        ResponseMock revRes = dispatchProtected(reviewServlet,
+        ResponseMock webRevBlocked = dispatchProtected(reviewServlet,
                 new RequestMock("POST", "/materials/review", null, deanSess)
                         .withParam("csrf", csrf(deanSess))
                         .withParam("action", "approve")
                         .withParam("materialId", "1")
                         .withParam("reviewNote", "Approved for class"));
-        assertEquals("/eduvault/materials/review?saved=1", revRes.redirectedTo.get());
+        assertEquals(403, webRevBlocked.status.get());
+
+        try (Connection c = TestDatabase.openVerifiedConnection()) {
+            List<Assignment> deanRoles = new RoleDao().activeFor(c, seed.seDeanId());
+            new MaterialService().reviewDecision(seed.seDeanId(), deanRoles, "1", true, "Approved for class");
+        }
 
         // Journey 4: Student searches library, finds approved material, and downloads
         // exact PDF bytes
@@ -157,17 +166,17 @@ class EduVaultJourneysIT {
                         .withParam("courseId", String.valueOf(seed.se301Id())));
         assertEquals("/eduvault/student/course?id=" + seed.se301Id() + "&reported=1", repRes.redirectedTo.get());
 
-        // Journey 5: College Admin promotes Hanna from Student -> Instructor on SE301
-        // offering
+        // Journey 5: Web /roles is blocked (desktop-only); College Admin promotes Hanna via desktop service
         SessionMock colAdminSess = login("collegeadmin@test.eduvault.local", TestFixtures.DEFAULT_TEST_PASSWORD, "/eduvault/staff");
         RolesServlet rolesServlet = new RolesServlet();
-        RequestMock grantReq = new RequestMock("POST", "/roles", null, colAdminSess)
+        ResponseMock webRolesBlocked = dispatchProtected(rolesServlet, new RequestMock("POST", "/roles", null, colAdminSess)
                 .withParam("csrf", csrf(colAdminSess))
                 .withParam("action", "grant")
                 .withParam("email", "hanna@edu.local")
-                .withParam("choice", "instructor:" + seed.se301OfferingId());
-        dispatchProtected(rolesServlet, grantReq);
-        assertEquals("Role granted.", grantReq.attrs.get("notice"));
+                .withParam("choice", "instructor:" + seed.se301OfferingId()));
+        assertEquals(403, webRolesBlocked.status.get());
+
+        new RoleService().grant(seed.collegeAdminId(), "hanna@edu.local", "instructor:" + seed.se301OfferingId());
 
         try (Connection c = TestDatabase.openVerifiedConnection()) {
             var instructors = new CourseOfferingDao().instructorsByOffering(c).get(seed.se301OfferingId());

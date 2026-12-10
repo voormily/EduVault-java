@@ -80,6 +80,16 @@ public class AccessFilter extends HttpFilter {
         boolean hasStaff = RoleRouting.hasStaffRole(held);
 
         String path = req.getServletPath();
+        if ("/roles".equals(path) || "/structure".equals(path)
+                || "/courses".equals(path) || "/materials/review".equals(path)) {
+            res.setStatus(HttpServletResponse.SC_FORBIDDEN);
+            req.setAttribute("roles", held);
+            req.setAttribute("activeRole", activeRole);
+            req.setAttribute("error", "Management tools are only available in the EduVault desktop app.");
+            req.getRequestDispatcher("/WEB-INF/views/forbidden.jsp").forward(req, res);
+            return;
+        }
+
         Role area = Arrays.stream(Role.values())
                 .filter(r -> r.getArea().equals(path))
                 .findFirst()
@@ -87,13 +97,7 @@ public class AccessFilter extends HttpFilter {
         boolean structure = held.contains(Role.SYSTEM_ADMIN) || held.contains(Role.COLLEGE_ADMIN);
         boolean reviewerOrAdmin = held.stream().anyMatch(r -> r == Role.SYSTEM_ADMIN || r == Role.COLLEGE_ADMIN
                 || r == Role.DEPARTMENT_DEAN || r == Role.INSTRUCTOR);
-        boolean readMethod = "GET".equalsIgnoreCase(req.getMethod()) || "HEAD".equalsIgnoreCase(req.getMethod());
-        if ((area != null && !held.contains(area))
-                || ("/staff".equals(path) && !hasStaff)
-                || (path.equals("/roles") && !manager)
-                || (path.equals("/structure") && !structure)
-                || (path.equals("/courses") && !readMethod && !manager)
-                || (path.equals("/materials/review") && !reviewerOrAdmin)) {
+        if ((area != null && !held.contains(area)) || ("/staff".equals(path) && !hasStaff)) {
             res.setStatus(HttpServletResponse.SC_FORBIDDEN);
             req.setAttribute("roles", held);
             req.setAttribute("activeRole", activeRole);
@@ -104,6 +108,9 @@ public class AccessFilter extends HttpFilter {
         Role effectiveRole = activeRole;
         if ("/student".equals(path) && activeRole != Role.STUDENT) {
             effectiveRole = Role.STUDENT;
+            session.setAttribute("activeRole", effectiveRole.code());
+        } else if (area != null && area.isStaff()) {
+            effectiveRole = area;
             session.setAttribute("activeRole", effectiveRole.code());
         } else if ("/staff".equals(path) && !activeRole.isStaff()) {
             effectiveRole = RoleRouting.resolveStaffRole(held, null, null).orElse(activeRole);

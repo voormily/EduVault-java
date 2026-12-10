@@ -28,7 +28,6 @@ import org.junit.jupiter.api.Test;
 import java.io.ByteArrayInputStream;
 import java.nio.charset.StandardCharsets;
 import java.sql.Connection;
-import java.sql.PreparedStatement;
 import java.util.List;
 import java.util.Map;
 
@@ -38,7 +37,8 @@ import static org.mockito.Mockito.when;
 
 /**
  * Full-stack end-to-end user journeys running requests through
- * CsrfFilter -> AccessFilter -> Servlets -> Services -> DAOs -> MaterialStorage -> H2 DB.
+ * CsrfFilter -> AccessFilter -> Servlets -> Services -> DAOs -> MaterialStorage
+ * -> H2 DB.
  */
 class EduVaultJourneysIT {
 
@@ -57,8 +57,10 @@ class EduVaultJourneysIT {
     @Test
     @SuppressWarnings("unchecked")
     void endToEndMaterialSubmissionApprovalSearchDownloadReportAndRolePromotion() throws Exception {
-        // Journey 1: Student account onboarding + login -> edits profile -> browses dashboard
-        // Validate RegisterServlet GET & form error path on live DB, then insert student cleanly via UserDao
+        // Journey 1: Student account onboarding + login -> edits profile -> browses
+        // dashboard
+        // Validate RegisterServlet GET & form error path on live DB, then insert
+        // student cleanly via UserDao
         RegisterServlet regServlet = new RegisterServlet();
         SessionMock regSess = new SessionMock();
         getCsrfAndDispatch(regServlet, new RequestMock("GET", "/register", null, regSess));
@@ -92,7 +94,8 @@ class EduVaultJourneysIT {
         assertEquals("/eduvault/student/profile?saved=1", profRes.redirectedTo.get());
         assertEquals("Hanna B. Bekele", hannaSess.attrs.get("userName"));
 
-        // Journey 2: Instructor logs in and submits a PDF lecture note via MaterialsSubmitServlet
+        // Journey 2: Instructor logs in and submits a PDF lecture note via
+        // MaterialsSubmitServlet
         SessionMock insSess = login("instructor@test.eduvault.local", TestFixtures.DEFAULT_TEST_PASSWORD);
         MaterialsSubmitServlet submitServlet = initWithContext(new MaterialsSubmitServlet());
         byte[] content = "%PDF-1.7 Clean Architecture Slides".getBytes(StandardCharsets.UTF_8);
@@ -120,15 +123,18 @@ class EduVaultJourneysIT {
         // Journey 3: SE Dean logs in and approves the submitted material
         SessionMock deanSess = login("sedean@test.eduvault.local", TestFixtures.DEFAULT_TEST_PASSWORD);
         MaterialsReviewServlet reviewServlet = new MaterialsReviewServlet();
-        ResponseMock revRes = dispatchProtected(reviewServlet, new RequestMock("POST", "/materials/review", null, deanSess)
-                .withParam("csrf", csrf(deanSess))
-                .withParam("action", "approve")
-                .withParam("materialId", "1")
-                .withParam("reviewNote", "Approved for class"));
+        ResponseMock revRes = dispatchProtected(reviewServlet,
+                new RequestMock("POST", "/materials/review", null, deanSess)
+                        .withParam("csrf", csrf(deanSess))
+                        .withParam("action", "approve")
+                        .withParam("materialId", "1")
+                        .withParam("reviewNote", "Approved for class"));
         assertEquals("/eduvault/materials/review?saved=1", revRes.redirectedTo.get());
 
-        // Journey 4: Student searches library, finds approved material, and downloads exact PDF bytes
-        RequestMock searchReq = new RequestMock("GET", "/student", "/search", hannaSess).withParam("q", "Clean Architecture");
+        // Journey 4: Student searches library, finds approved material, and downloads
+        // exact PDF bytes
+        RequestMock searchReq = new RequestMock("GET", "/student", "/search", hannaSess).withParam("q",
+                "Clean Architecture");
         assertEquals(200, dispatchProtected(studentServlet, searchReq).status.get());
         List<Map<String, Object>> found = (List<Map<String, Object>>) searchReq.attrs.get("materials");
         assertEquals(1, found.size());
@@ -142,15 +148,17 @@ class EduVaultJourneysIT {
 
         // Student reports material -> Dean dismisses report cleanly
         MaterialReportServlet reportServlet = new MaterialReportServlet();
-        ResponseMock repRes = dispatchProtected(reportServlet, new RequestMock("POST", "/materials/report", null, hannaSess)
-                .withParam("csrf", csrf(hannaSess))
-                .withParam("materialId", matId)
-                .withParam("reason", "Check typo on page 1")
-                .withParam("returnTo", "course")
-                .withParam("courseId", String.valueOf(seed.se301Id())));
+        ResponseMock repRes = dispatchProtected(reportServlet,
+                new RequestMock("POST", "/materials/report", null, hannaSess)
+                        .withParam("csrf", csrf(hannaSess))
+                        .withParam("materialId", matId)
+                        .withParam("reason", "Check typo on page 1")
+                        .withParam("returnTo", "course")
+                        .withParam("courseId", String.valueOf(seed.se301Id())));
         assertEquals("/eduvault/student/course?id=" + seed.se301Id() + "&reported=1", repRes.redirectedTo.get());
 
-        // Journey 5: College Admin promotes Hanna from Student -> Instructor on SE301 offering
+        // Journey 5: College Admin promotes Hanna from Student -> Instructor on SE301
+        // offering
         SessionMock colAdminSess = login("collegeadmin@test.eduvault.local", TestFixtures.DEFAULT_TEST_PASSWORD);
         RolesServlet rolesServlet = new RolesServlet();
         RequestMock grantReq = new RequestMock("POST", "/roles", null, colAdminSess)

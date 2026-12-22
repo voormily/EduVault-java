@@ -5,7 +5,7 @@
 <html lang="en">
 <head>
   <%@ include file="/WEB-INF/jspf/head.jspf" %>
-  <title>My Courses — EduVault Student</title>
+  <title>My Courses  EduVault Student</title>
 </head>
 <body class="bg-light-background dark:bg-dark-background text-light-on-surface dark:text-dark-on-surface font-body antialiased">
   <%@ include file="/WEB-INF/jspf/student-shell-start.jspf" %>

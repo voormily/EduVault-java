@@ -4,7 +4,7 @@
 <html lang="en">
 <head>
   <%@ include file="/WEB-INF/jspf/head.jspf" %>
-  <title>Reset Password — EduVault</title>
+  <title>Reset Password  EduVault</title>
 </head>
 <body class="bg-light-background dark:bg-dark-background text-light-on-surface dark:text-dark-on-surface font-body antialiased">
   <div class="min-h-screen flex flex-col justify-between px-page-margin py-gutter-xl">
